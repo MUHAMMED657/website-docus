@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pro Doc Controller Suite</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #1976d2;
+      --secondary: #222b45;
+      --accent: #00bcd4;
+      --bg: #f4f6f8;
+      --white: #fff;
+      --success: #43a047;
+      --danger: #e53935;
+      --warning: #ffa000;
+      --info: #0288d1;
+      --border: #e0e0e0;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    body {
+      background: var(--bg);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      color: var(--secondary);
+    }
+    .container {
+      max-width: 1400px;
+      margin: 30px auto;
+      background: var(--white);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: row;
+      gap: 32px;
+    }
+    .sidebar {
+      min-width: 260px;
+      max-width: 320px;
+      background: #232946;
+      color: #fff;
+      border-radius: 10px;
+      padding: 24px 16px;
+      box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      height: fit-content;
+    }
+    .sidebar h2, .sidebar h3 {
+      color: #fff;
+      margin-top: 0;
+    }
+    .sidebar input, .sidebar select, .sidebar button {
+      width: 100%;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      border: none;
+      padding: 10px;
+      font-size: 1em;
+    }
+    .sidebar input, .sidebar select {
+      border: 1px solid #444;
+      background: #1a1a2e;
+      color: #fff;
+    }
+    .sidebar button {
+      background: var(--primary);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .sidebar button:hover {
+      background: var(--accent);
+    }
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    h1 {
+      color: var(--primary);
+      text-align: center;
+      margin-top: 0;
+    }
+    h2, h3 {
+      color: var(--secondary);
+      margin-top: 0;
+    }
+    .section {
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 24px 18px;
+      box-shadow: 0 1px 4px rgba(25, 118, 210, 0.04);
+      margin-bottom: 0;
+    }
+    label {
+      font-weight: bold;
+      color: var(--primary);
+    }
+    input, select, textarea, button {
+      padding: 10px;
+      font-size: 1em;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+      border: none;
+    }
+    button:hover {
+      background: var(--accent);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #e3eaf2;
+      color: var(--primary);
+    }
+    tr:nth-child(even) { background: #f9fafb; }
+    .doc-actions button, .doc-actions select {
+      margin-right: 4px;
+      margin-bottom: 2px;
+      font-size: 0.95em;
+      padding: 6px 10px;
+    }
+    .audit-log, .activity-feed {
+      font-size: 0.97em;
+      background: #f1f8e9;
+      padding: 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      color: #333;
+    }
+    .status-draft { color: #888; }
+    .status-review { color: var(--warning); }
+    .status-approved { color: var(--success); }
+    .status-archived { color: var(--danger); }
+    .status-expired { color: var(--danger); }
+    .favorite { color: #ffd600; font-size: 1.2em; cursor: pointer; }
+    .not-favorite { color: #ccc; font-size: 1.2em; cursor: pointer; }
+    .comment { background: #e0f7fa; margin-bottom: 6px; padding: 6px 10px; border-radius: 4px; }
+    .doc-preview { background: #f9fafb; padding: 12px; border-radius: 6px; margin-bottom: 12px; }
+    .doc-meta { font-size: 0.97em; color: #555; }
+    .locked { color: var(--danger); font-weight: bold; }
+    .unlocked { color: var(--success); font-weight: bold; }
+    .notification { background: #e3eaf2; color: var(--primary); padding: 8px; border-radius: 4px; margin-bottom: 8px; }
+    .user-role { font-size: 0.97em; color: var(--primary); }
+    .doc-link { color: var(--primary); text-decoration: underline; cursor: pointer; }
+    .template-btn { background: var(--success); }
+    .template-btn:hover { background: var(--primary); }
+    .checklist-section ul { list-style: none; padding: 0; }
+    .checklist-section li { margin-bottom: 10px; }
+    .checklist-section input[type="text"] { width: 60%; display: inline-block; }
+    .checklist-section button { width: auto; display: inline-block; }
+    .checklist-section label { font-weight: normal; color: #333; }
+    .bulk-actions { margin-bottom: 12px; }
+    .bulk-actions select, .bulk-actions button { width: auto; display: inline-block; margin-right: 8px; }
+    .stat-box { display: inline-block; background: #e3eaf2; color: #1976d2; border-radius: 6px; padding: 10px 18px; margin: 0 8px 8px 0; font-weight: bold; }
+    .activity-feed { background: #fffde7; }
+    .doc-history { font-size: 0.96em; background: #f3e5f5; padding: 6px; border-radius: 4px; margin-bottom: 6px; }
+    .doc-link-btn { background: var(--info); color: #fff; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer; font-size: 0.95em; }
+    .doc-link-btn:hover { background: var(--primary); }
+    .doc-expiry { color: var(--danger); font-weight: bold; }
+    .doc-template { background: #e0f2f1; color: #00695c; border-radius: 4px; padding: 4px 8px; margin-right: 6px; font-size: 0.95em; }
+    .doc-category { background: #e3eaf2; color: #1976d2; border-radius: 4px; padding: 2px 8px; margin-right: 6px; font-size: 0.95em; }
+    .doc-tags { background: #ffe0b2; color: #e65100; border-radius: 4px; padding: 2px 8px; margin-right: 6px; font-size: 0.95em; }
+    .doc-status { font-weight: bold; }
+    .doc-owner { color: #0288d1; }
+    .doc-editors { color: #43a047; }
+    .doc-viewers { color: #ffa000; }
+    .doc-locked { color: #e53935; }
+    .doc-unlocked { color: #43a047; }
+    .doc-esigned { color: #43a047; }
+    .doc-notes { background: #fffde7; color: #fbc02d; border-radius: 4px; padding: 4px 8px; margin-right: 6px; font-size: 0.95em; }
+    .doc-ocr { background: #e1bee7; color: #6a1b9a; border-radius: 4px; padding: 4px 8px; margin-right: 6px; font-size: 0.95em; }
+    .doc-linking { background: #b3e5fc; color: #01579b; border-radius: 4px; padding: 4px 8px; margin-right: 6px; font-size: 0.95em; }
+    .doc-fav { background: #fff9c4; color: #fbc02d; border-radius: 4px; padding: 4px 8px; margin-right: 6px; font-size: 0.95em; }
+    .doc-expired { background: #ffcdd2; color: #b71c1c; border-radius: 4px; padding: 4px 8px; margin-right: 6px; font-size: 0.95em; }
+    @media (max-width: 1100px) {
+      .container { flex-direction: column; }
+      .sidebar { max-width: 100%; min-width: 0; }
+    }
+    @media (max-width: 700px) {
+      .container { padding: 8px 2px; }
+      .sidebar { padding: 12px 4px; }
+      .main { padding: 0; }
+      .section { padding: 10px 2px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Pro Doc Controller Suite</h1>
+  <div class="container">
+    <div class="sidebar">
+      <div>
+        <h2>Users & Roles</h2>
+        <div id="user-list"></div>
+        <input type="text" id="new-user" placeholder="Add user (name)">
+        <select id="new-role">
+          <option value="admin">Admin</option>
+          <option value="editor">Editor</option>
+          <option value="viewer">Viewer</option>
+        </select>
+        <button onclick="addUser()">Add User</button>
+        <label for="current-user">Switch User:</label>
+        <select id="current-user" onchange="switchUser()"></select>
+      </div>
+      <div>
+        <h3>Categories</h3>
+        <ul id="category-list"></ul>
+        <input type="text" id="new-category" placeholder="Add category">
+        <button onclick="addCategory()">Add</button>
+      </div>
+      <div>
+        <h3>Templates</h3>
+        <button class="template-btn" onclick="applyTemplate('Report')">Report</button>
+        <button class="template-btn" onclick="applyTemplate('Memo')">Memo</button>
+        <button class="template-btn" onclick="applyTemplate('Checklist')">Checklist</button>
+      </div>
+      <div>
+        <h3>Notifications</h3>
+        <div id="notifications"></div>
+      </div>
+      <div>
+        <h3>Activity Feed</h3>
+        <div id="activity-feed"></div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="section">
+        <h2>Upload Document</h2>
+        <form id="upload-form">
+          <input type="text" id="doc-title" placeholder="Title" required>
+          <input type="file" id="doc-file" required>
+          <input type="text" id="doc-tags" placeholder="Tags (comma separated)">
+          <select id="doc-category"></select>
+          <button type="submit">Upload</button>
+        </form>
+      </div>
+      <div class="section checklist-section">
+        <h2>Checklist</h2>
+        <form id="add-checklist-form">
+          <input type="text" id="new-checklist-item" placeholder="Add checklist item">
+          <button type="submit">Add</button>
+        </form>
+        <ul id="checklist"></ul>
+        <button onclick="downloadChecklist()">Download Checklist</button>
+      </div>
+      <div class="section">
+        <h2>Documents</h2>
+        <div class="bulk-actions">
+          <select id="bulk-action">
+            <option value="">Bulk Actions</option>
+            <option value="archive">Archive</option>
+            <option value="delete">Delete</option>
+            <option value="download">Download</option>
+            <option value="lock">Lock</option>
+            <option value="unlock">Unlock</option>
+          </select>
+          <button onclick="performBulkAction()">Apply</button>
+        </div>
+        <input type="text" id="search" placeholder="Search documents..." oninput="renderDocuments()">
+        <div id="doc-stats"></div>
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="select-all" onchange="toggleSelectAll(this)"></th>
+              <th>Fav</th>
+              <th>Title</th>
+              <th>Version</th>
+              <th>Status</th>
+              <th>Category</th>
+              <th>Tags</th>
+              <th>Owner</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="doc-table"></tbody>
+        </table>
+      </div>
+      <div class="section">
+        <h2>Document Preview & Actions</h2>
+        <div id="doc-preview"></div>
+      </div>
+      <div class="section">
+        <h2>Audit Trail</h2>
+        <div id="audit-log"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // --- Data Storage ---
+    function getData(key, def) { return JSON.parse(localStorage.getItem(key) || def); }
+    function setData(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+    // --- User Management ---
+    let users = getData('users', '[]');
+    if (users.length === 0) {
+      users = [{name: 'admin', role: 'admin'}, {name: 'editor', role: 'editor'}, {name: 'viewer', role: 'viewer'}];
+      setData('users', users);
+    }
+    let currentUser = localStorage.getItem('currentUser') || users[0].name;
+    localStorage.setItem('currentUser', currentUser);
+
+    function addUser() {
+      const name = document.getElementById('new-user').value.trim();
+      const role = document.getElementById('new-role').value;
+      if (!name || users.find(u => u.name === name)) return;
+      users.push({name, role});
+      setData('users', users);
+      renderUsers();
+      document.getElementById('new-user').value = '';
+    }
+    function removeUser(name) {
+      users = users.filter(u => u.name !== name);
+      setData('users', users);
+      if (currentUser === name) {
+        currentUser = users[0].name;
+        localStorage.setItem('currentUser', currentUser);
+      }
+      renderUsers();
+    }
+    function switchUser() {
+      currentUser = document.getElementById('current-user').value;
+      localStorage.setItem('currentUser', currentUser);
+      renderUsers();
+      renderDocuments();
+      renderAudit();
+      renderNotifications();
+      renderPreview();
+      renderChecklist();
+      renderActivityFeed();
+    }
+    function renderUsers() {
+      const ul = document.getElementById('user-list');
+      ul.innerHTML = '';
+      users.forEach(u => {
+        ul.innerHTML += `<div>${u.name} <span class="user-role">(${u.role})</span>
+          ${u.role !== 'admin' ? `<button onclick="removeUser('${u.name}')">Remove</button>` : ''}
+        </div>`;
+      });
+      const sel = document.getElementById('current-user');
+      sel.innerHTML = '';
+      users.forEach(u => {
+        sel.innerHTML += `<option value="${u.name}" ${u.name === currentUser ? 'selected' : ''}>${u.name} (${u.role})</option>`;
+      });
+    }
+
+    // --- Categories ---
+    let categories = getData('categories', '["General","Technical","Legal"]');
+    function addCategory() {
+      const cat = document.getElementById('new-category').value.trim();
+      if (!cat || categories.includes(cat)) return;
+      categories.push(cat);
+      setData('categories', categories);
+      renderCategories();
+      document.getElementById('new-category').value = '';
+    }
+    function renderCategories() {
+      const ul = document.getElementById('category-list');
+      ul.innerHTML = '';
+      categories.forEach(c => {
+        ul.innerHTML += `<li>${c}</li>`;
+      });
+      const sel = document.getElementById('doc-category');
+      sel.innerHTML = '';
+      categories.forEach(c => {
+        sel.innerHTML += `<option value="${c}">${c}</option>`;
+      });
+    }
+
+    // --- Documents ---
+    let docs = getData('docs', '[]');
+    let audit = getData('audit', '[]');
+    let favorites = getData('favorites', '{}');
+    let docIdCounter = getData('docIdCounter', '1');
+    let notifications = getData('notifications', '{}');
+    let activityFeed = getData('activityFeed', '[]');
+    let selectedDocs = [];
+
+    function addDocAudit(docId, action) {
+      audit.push({docId, action, user: currentUser, time: new Date().toLocaleString()});
+      setData('audit', audit);
+      renderAudit();
+      addActivity(`${action} on Doc ID ${docId}`);
+    }
+    function notify(user, msg) {
+      if (!notifications[user]) notifications[user] = [];
+      notifications[user].push({msg, time: new Date().toLocaleString()});
+      setData('notifications', notifications);
+      renderNotifications();
+    }
+    function addActivity(msg) {
+      activityFeed.push({msg, user: currentUser, time: new Date().toLocaleString()});
+      setData('activityFeed', activityFeed);
+      renderActivityFeed();
+    }
+
+    function uploadDoc(e) {
+      e.preventDefault();
+      const title = document.getElementById('doc-title').value.trim();
+      const file = document.getElementById('doc-file').files[0];
+      const tags = document.getElementById('doc-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+      const category = document.getElementById('doc-category').value;
+      if (!title || !file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const doc = {
+          id: docIdCounter++,
+          title,
+          versions: [{num: 1, file: evt.target.result, uploaded: new Date().toLocaleString(), uploader: currentUser}],
+          status: 'draft',
+          category,
+          tags,
+          owner: currentUser,
+          access: {admin: true, editors: [currentUser], viewers: []},
+          comments: [],
+          history: [],
+          locked: false,
+          eSigned: false,
+          expiry: null,
+          related: [],
+          starred: false,
+          notes: [],
+          ocr: '',
+          template: '',
+          lastAction: new Date().toLocaleString()
+        };
+        docs.push(doc);
+        setData('docs', docs);
+        setData('docIdCounter', docIdCounter);
+        addDocAudit(doc.id, 'Uploaded');
+        notify(currentUser, `Document "${title}" uploaded.`);
+        renderDocuments();
+        renderPreview();
+        document.getElementById('upload-form').reset();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderDocuments() {
+      const tbody = document.getElementById('doc-table');
+      const search = document.getElementById('search').value.toLowerCase();
+      tbody.innerHTML = '';
+      docs.forEach(doc => {
+        if (
+          doc.title.toLowerCase().includes(search) ||
+          doc.tags.join(',').toLowerCase().includes(search) ||
+          doc.category.toLowerCase().includes(search)
+        ) {
+          tbody.innerHTML += `
+            <tr>
+              <td><input type="checkbox" onchange="toggleSelectDoc(${doc.id}, this)" ${selectedDocs.includes(doc.id) ? 'checked' : ''}></td>
+              <td>
+                <span class="${isFavorite(doc.id) ? 'favorite' : 'not-favorite'}" onclick="toggleFavorite(${doc.id})">&#9733;</span>
+              </td>
+              <td class="doc-link" onclick="showPreview(${doc.id})">${doc.title}</td>
+              <td>${doc.versions.length}</td>
+              <td class="status-${doc.status}">${doc.status}</td>
+              <td>${doc.category}</td>
+              <td>${doc.tags.join(', ')}</td>
+              <td>${doc.owner}</td>
+              <td class="doc-actions">
+                <button onclick="showPreview(${doc.id})">View</button>
+                <button onclick="downloadDoc(${doc.id})">Download</button>
+                <button onclick="archiveDoc(${doc.id})">Archive</button>
+                <button onclick="deleteDoc(${doc.id})">Delete</button>
+              </td>
+            </tr>
+          `;
+        }
+      });
+      renderDocStats();
+    }
+
+    function renderDocStats() {
+      const stats = {
+        total: docs.length,
+        draft: docs.filter(d => d.status === 'draft').length,
+        review: docs.filter(d => d.status === 'review').length,
+        approved: docs.filter(d => d.status === 'approved').length,
+        archived: docs.filter(d => d.status === 'archived').length,
+        expired: docs.filter(d => d.expiry && new Date(d.expiry) < new Date()).length
+      };
+      document.getElementById('doc-stats').innerHTML = `
+        <span class="stat-box">Total: ${stats.total}</span>
+        <span class="stat-box">Draft: ${stats.draft}</span>
+        <span class="stat-box">Review: ${stats.review}</span>
+        <span class="stat-box">Approved: ${stats.approved}</span>
+        <span class="stat-box">Archived: ${stats.archived}</span>
+        <span class="stat-box">Expired: ${stats.expired}</span>
+      `;
+    }
+
+    function showPreview(id) {
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      let html = `<div class="doc-preview">
+        <h3>${doc.title} ${doc.locked ? '<span class="locked">[Locked]</span>' : '<span class="unlocked">[Unlocked]</span>'}</h3>
+        <div class="doc-meta">
+          Version: ${doc.versions.length} | Status: <span class="status-${doc.status}">${doc.status}</span> | Category: <span class="doc-category">${doc.category}</span> | Tags: <span class="doc-tags">${doc.tags.join(', ')}</span><br>
+          Owner: <span class="doc-owner">${doc.owner}</span> | Editors: <span class="doc-editors">${doc.access.editors.join(', ')}</span> | Viewers: <span class="doc-viewers">${doc.access.viewers.join(', ')}</span><br>
+          Expiry: ${doc.expiry ? `<span class="doc-expiry">${doc.expiry}</span>` : 'None'} | E-Signed: ${doc.eSigned ? '<span class="doc-esigned">Yes</span>' : 'No'}
+        </div>
+        <button onclick="addVersion(${doc.id})">Add Version</button>
+        <button onclick="lockDoc(${doc.id})">${doc.locked ? 'Unlock' : 'Lock'}</button>
+        <button onclick="signDoc(${doc.id})">E-Sign</button>
+        <button onclick="addComment(${doc.id})">Add Comment</button>
+        <button onclick="relateDoc(${doc.id})">Link Document</button>
+        <button onclick="setExpiry(${doc.id})">Set Expiry</button>
+        <button onclick="changeStatus(${doc.id})">Change Status</button>
+        <button onclick="checkInOut(${doc.id})">${doc.locked ? 'Check In' : 'Check Out'}</button>
+        <button onclick="simulateOCR(${doc.id})">OCR</button>
+        <button onclick="shareDoc(${doc.id})">Share</button>
+        <button onclick="addNote(${doc.id})">Add Note</button>
+        <button onclick="showHistory(${doc.id})">Show History</button>
+        <hr>
+        <strong>Preview:</strong><br>
+        <iframe src="${doc.versions[doc.versions.length-1].file}" width="100%" height="200"></iframe>
+        <hr>
+        <strong>Comments:</strong>
+        <div id="comments">${doc.comments.map(c => `<div class="comment">${c.user}: ${c.text} <span style="font-size:0.9em;color:#888;">(${c.time})</span></div>`).join('')}</div>
+        <hr>
+        <strong>Notes:</strong>
+        <div>${doc.notes.map(n => `<span class="doc-notes">${n}</span>`).join(' ')}</div>
+        <hr>
+        <strong>Related Documents:</strong>
+        <div>${doc.related.map(rid => {
+          const rdoc = docs.find(d => d.id === rid);
+          return rdoc ? `<span class="doc-link" onclick="showPreview(${rdoc.id})">${rdoc.title}</span>` : '';
+        }).join(', ')}</div>
+      </div>`;
+      document.getElementById('doc-preview').innerHTML = html;
+    }
+
+    function renderPreview() {
+      document.getElementById('doc-preview').innerHTML = '<em>Select a document to preview and manage.</em>';
+    }
+
+    function addVersion(id) {
+      const doc = docs.find(d => d.id === id);
+      if (!doc || doc.locked) return alert('Document is locked!');
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.onchange = function() {
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          doc.versions.push({num: doc.versions.length+1, file: evt.target.result, uploaded: new Date().toLocaleString(), uploader: currentUser});
+          setData('docs', docs);
+          addDocAudit(doc.id, 'New Version');
+          notify(doc.owner, `New version uploaded for "${doc.title}".`);
+          showPreview(doc.id);
+          renderDocuments();
+        };
+        reader.readAsDataURL(file);
+      };
+      fileInput.click();
+    }
+
+    function lockDoc(id) {
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      doc.locked = !doc.locked;
+      setData('docs', docs);
+      addDocAudit(doc.id, doc.locked ? 'Locked' : 'Unlocked');
+      showPreview(doc.id);
+      renderDocuments();
+    }
+
+    function signDoc(id) {
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      doc.eSigned = true;
+      setData('docs', docs);
+      addDocAudit(doc.id, 'E-Signed');
+      notify(doc.owner, `Document "${doc.title}" was e-signed.`);
+      showPreview(doc.id);
+    }
+
+    function addComment(id) {
+      const text = prompt('Enter your comment:');
+      if (!text) return;
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      doc.comments.push({user: currentUser, text, time: new Date().toLocaleString()});
+      setData('docs', docs);
+      addDocAudit(doc.id, 'Comment Added');
+      showPreview(doc.id);
+    }
+
+    function relateDoc(id) {
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      const otherId = prompt('Enter ID of related document:');
+      const otherDoc = docs.find(d => d.id == otherId);
+      if (!otherDoc || otherId == id) return alert('Invalid document ID.');
+      doc.related.push(otherDoc.id);
+      setData('docs', docs);
+      addDocAudit(doc.id, 'Related Document Linked');
+      showPreview(doc.id);
+    }
+
+    function setExpiry(id) {
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      const date = prompt('Enter expiry date (YYYY-MM-DD):');
+      if (!date) return;
+      doc.expiry = date;
+      setData('docs', docs);
+      addDocAudit(doc.id, 'Expiry Set');
+      showPreview(doc.id);
+    }
+
+    function changeStatus(id) {
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      const status = prompt('Enter status (draft, review, approved, archived):', doc.status);
+      if (!['draft','review','approved','archived'].includes(status)) return alert('Invalid status.');
+      doc.status = status;
+      setData('docs', docs);
+      addDocAudit(doc.id, `Status changed to ${status}`);
+      showPreview(doc.id);
+      renderDocuments();
+    }
+
+    function checkInOut(id) {
+      lockDoc(id);
+    }
+
+    function simulateOCR(id) {
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      doc.ocr = 'Simulated OCR text: Lorem ipsum dolor sit amet...';
+      setData('docs', docs);
+      addDocAudit(doc.id, 'OCR Performed');
+      showPreview(doc.id);
+    }
+
+    function shareDoc(id) {
+      alert('Share link: https://pro-doc-controller.local/doc/' + id);
+    }
+
+    function downloadDoc(id) {
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      const a = document.createElement('a');
+      a.href = doc.versions[doc.versions.length-1].file;
+      a.download = doc.title + '.pdf';
+      a.click();
+      addDocAudit(doc.id, 'Downloaded');
+    }
+
+    function archiveDoc(id) {
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      doc.status = 'archived';
+      setData('docs', docs);
+      addDocAudit(doc.id, 'Archived');
+      renderDocuments();
+      showPreview(doc.id);
+    }
+
+    function deleteDoc(id) {
+      if (!confirm('Are you sure you want to delete this document?')) return;
+      docs = docs.filter(d => d.id !== id);
+      setData('docs', docs);
+      addDocAudit(id, 'Deleted');
+      renderDocuments();
+      renderPreview();
+    }
+
+    function isFavorite(id) {
+      return favorites[currentUser] && favorites[currentUser].includes(id);
+    }
+    function toggleFavorite(id) {
+      if (!favorites[currentUser]) favorites[currentUser] = [];
+      if (favorites[currentUser].includes(id)) {
+        favorites[currentUser] = favorites[currentUser].filter(fid => fid !== id);
+      } else {
+        favorites[currentUser].push(id);
+      }
+      setData('favorites', favorites);
+      renderDocuments();
+    }
+
+    // --- Bulk Actions ---
+    function toggleSelectDoc(id, checkbox) {
+      if (checkbox.checked) {
+        if (!selectedDocs.includes(id)) selectedDocs.push(id);
+      } else {
+        selectedDocs = selectedDocs.filter(did => did !== id);
+      }
+    }
+    function toggleSelectAll(cb) {
+      selectedDocs = [];
+      if (cb.checked) {
+        docs.forEach(doc => selectedDocs.push(doc.id));
+      }
+      renderDocuments();
+      document.querySelectorAll('#doc-table input[type="checkbox"]').forEach((c, i) => {
+        c.checked = cb.checked;
+      });
+    }
+    function performBulkAction() {
+      const action = document.getElementById('bulk-action').value;
+      if (!action || selectedDocs.length === 0) return;
+      selectedDocs.forEach(id => {
+        if (action === 'archive') archiveDoc(id);
+        if (action === 'delete') deleteDoc(id);
+        if (action === 'download') downloadDoc(id);
+        if (action === 'lock') { const doc = docs.find(d => d.id === id); if (doc && !doc.locked) lockDoc(id);}
+        if (action === 'unlock') { const doc = docs.find(d => d.id === id); if (doc && doc.locked) lockDoc(id);}
+      });
+      selectedDocs = [];
+      renderDocuments();
+    }
+
+    // --- Audit Trail ---
+    function renderAudit() {
+      const div = document.getElementById('audit-log');
+      div.innerHTML = '';
+      audit.slice(-30).reverse().forEach(a => {
+        div.innerHTML += `<div class="audit-log">${a.time}: [Doc ID ${a.docId}] ${a.user} - ${a.action}</div>`;
+      });
+    }
+
+    // --- Notifications ---
+    function renderNotifications() {
+      const div = document.getElementById('notifications');
+      div.innerHTML = '';
+      (notifications[currentUser] || []).slice(-5).reverse().forEach(n => {
+        div.innerHTML += `<div class="notification">${n.time}: ${n.msg}</div>`;
+      });
+    }
+
+    // --- Activity Feed ---
+    function renderActivityFeed() {
+      const div = document.getElementById('activity-feed');
+      div.innerHTML = '';
+      activityFeed.slice(-10).reverse().forEach(a => {
+        div.innerHTML += `<div class="activity-feed">${a.time}: ${a.user} - ${a.msg}</div>`;
+      });
+    }
+
+    // --- Templates ---
+    function applyTemplate(type) {
+      let title = '', tags = '', content = '';
+      if (type === 'Report') {
+        title = 'Project Report';
+        tags = 'report,project,summary';
+      } else if (type === 'Memo') {
+        title = 'Internal Memo';
+        tags = 'memo,internal,communication';
+      } else if (type === 'Checklist') {
+        title = 'Checklist';
+        tags = 'checklist,tasks,steps';
+      }
+      document.getElementById('doc-title').value = title;
+      document.getElementById('doc-tags').value = tags;
+    }
+
+    // --- Checklist ---
+    let checklist = getData('checklist', '[]');
+    function renderChecklist() {
+      const ul = document.getElementById('checklist');
+      ul.innerHTML = '';
+      checklist.forEach((item, idx) => {
+        ul.innerHTML += `
+          <li>
+            <input type="checkbox" id="chk${idx}" ${item.checked ? 'checked' : ''} onchange="toggleCheck(${idx})">
+            <label for="chk${idx}">${item.text}</label>
+            <button onclick="removeChecklistItem(${idx})">Remove</button>
+          </li>
+        `;
+      });
+      setData('checklist', checklist);
+    }
+    document.getElementById('add-checklist-form').onsubmit = function(e) {
+      e.preventDefault();
+      const text = document.getElementById('new-checklist-item').value.trim();
+      if (text) {
+        checklist.push({ text, checked: false });
+        renderChecklist();
+        this.reset();
+      }
+    };
+    function toggleCheck(idx) {
+      checklist[idx].checked = !checklist[idx].checked;
+      renderChecklist();
+    }
+    function removeChecklistItem(idx) {
+      checklist.splice(idx, 1);
+      renderChecklist();
+    }
+    function downloadChecklist() {
+      let content = 'Checklist:\n\n';
+      checklist.forEach(item => {
+        content += `[${item.checked ? 'x' : ' '}] ${item.text}\n`;
+      });
+      const blob = new Blob([content], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'checklist.txt';
+      a.click();
+    }
+
+    // --- Document Notes ---
+    function addNote(id) {
+      const note = prompt('Enter note:');
+      if (!note) return;
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      doc.notes.push(note);
+      setData('docs', docs);
+      addDocAudit(doc.id, 'Note Added');
+      showPreview(doc.id);
+    }
+
+    // --- Document History ---
+    function showHistory(id) {
+      const doc = docs.find(d => d.id === id);
+      if (!doc) return;
+      let html = `<h4>Document History for "${doc.title}"</h4>`;
+      doc.versions.forEach(v => {
+        html += `<div class="doc-history">Version ${v.num}: Uploaded by ${v.uploader} at ${v.uploaded}</div>`;
+      });
+      alert(html.replace(/<[^>]+>/g, ''));
+    }
+
+    // --- Initialization ---
+    document.getElementById('upload-form').addEventListener('submit', uploadDoc);
+    renderUsers();
+    renderCategories();
+    renderDocuments();
+    renderAudit();
+    renderNotifications();
+    renderPreview();
+    renderChecklist();
+    renderActivityFeed();
+  </script>
+</body>
+</html>
